@@ -158,39 +158,6 @@ export default function App() {
           </div>
         )}
 
-        {bookingConfirmation && (
-          <section className="confirmation-card" aria-live="polite">
-            <div className="confirmation-top">
-              <div>
-                <span className="confirmation-badge">Room Selection Confirmed</span>
-                <h3>
-                  Room {bookingConfirmation.room.room_number} —{" "}
-                  {bookingConfirmation.room.room_type}
-                </h3>
-                <p className="confirmation-meta">
-                  Reference: <strong>{bookingConfirmation.reference}</strong> •{" "}
-                  <strong>${bookingConfirmation.room.price_per_semester} / semester</strong>
-                </p>
-              </div>
-              <button
-                className="btn-clear"
-                onClick={() => setBookingConfirmation(null)}
-              >
-                Dismiss
-              </button>
-            </div>
-
-            <div className="next-steps-box">
-              <h4>Next Steps to Claim Your Room</h4>
-              <ol className="next-steps-list">
-                {bookingConfirmation.nextSteps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </div>
-          </section>
-        )}
-
         {filteredRooms.length === 0 ? (
           <div className="empty-state">
             <h3>No matching rooms found</h3>
@@ -259,6 +226,61 @@ export default function App() {
                 onClick={() => handleConfirmSelection(modalRoom)}
               >
                 Confirm Room Selection
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {bookingConfirmation && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setBookingConfirmation(null)}
+        >
+          <div
+            className="modal-card confirmation-popup"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirmation-title"
+          >
+            <div className="modal-header">
+              <div>
+                <span className="confirmation-badge">Room Selection Confirmed</span>
+                <h3 id="confirmation-title">
+                  Room {bookingConfirmation.room.room_number} —{" "}
+                  {bookingConfirmation.room.room_type}
+                </h3>
+              </div>
+              <button
+                className="modal-close"
+                onClick={() => setBookingConfirmation(null)}
+                aria-label="Close confirmation popup"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="confirmation-meta">
+              Booking Ref: <strong>{bookingConfirmation.reference}</strong> •{" "}
+              <strong>${bookingConfirmation.room.price_per_semester} / semester</strong>
+            </p>
+
+            <div className="next-steps-box">
+              <h4>Next Steps to Claim Your Room</h4>
+              <ol className="next-steps-list">
+                {bookingConfirmation.nextSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                className="btn-primary"
+                onClick={() => setBookingConfirmation(null)}
+              >
+                Done
               </button>
             </div>
           </div>

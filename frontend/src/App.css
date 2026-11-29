@@ -414,14 +414,47 @@ body {
   background: #f8fafc;
 }
 
-.confirmation-card {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #86efac;
-  border-left: 5px solid #16a34a;
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 24px;
-  box-shadow: 0 8px 24px rgba(22, 163, 74, 0.08);
+.confirmation-popup {
+  max-width: 500px;
+  border-top: 5px solid #16a34a;
+}
+
+.confirmation-badge {
+  display: inline-block;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.confirmation-meta {
+  margin: 12px 0 0;
+  font-size: 0.92rem;
+  color: #475569;
+}
+
+.next-steps-box {
+  margin: 16px 0 20px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+
+.next-steps-list {
+  margin: 0;
+  padding-left: 20px;
+  color: #1e293b;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.next-steps-list li + li {
+  margin-top: 6px;
 }
 
 .confirmation-top {
