@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { adminApi } from "./adminApi.js";
 
 const empty = { room_number: "", capacity: 1, price: 0, description: "", status: "available" };
@@ -53,7 +53,10 @@ export default function RoomForm() {
             <option value="maintenance">maintenance</option>
           </select>
         </label>
-        <button type="submit">Save</button>
+        <div className="actions">
+          <button type="submit">Save</button>
+          <Link className="btn btn-light" to="/admin/rooms">Cancel</Link>
+        </div>
       </form>
     </div>
   );

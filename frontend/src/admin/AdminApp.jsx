@@ -13,16 +13,18 @@ function Protected({ children }) {
 
 export default function AdminApp() {
   return (
-    <Routes>
-      <Route path="login" element={<AdminLogin />} />
-      <Route element={<Protected><AdminLayout /></Protected>}>
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<Dashboard />} />
-        <Route path="rooms" element={<Rooms />} />
-        <Route path="rooms/new" element={<RoomForm />} />
-        <Route path="rooms/:id/edit" element={<RoomForm />} />
-        <Route path="bookings" element={<Bookings />} />
-      </Route>
-    </Routes>
+    <div className="admin">
+      <Routes>
+        <Route path="login" element={<AdminLogin />} />
+        <Route element={<Protected><AdminLayout /></Protected>}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="rooms" element={<Rooms />} />
+          <Route path="rooms/new" element={<RoomForm />} />
+          <Route path="rooms/:id/edit" element={<RoomForm />} />
+          <Route path="bookings" element={<Bookings />} />
+        </Route>
+      </Routes>
+    </div>
   );
 }

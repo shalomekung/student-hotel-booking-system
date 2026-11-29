@@ -24,16 +24,23 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="login-box">
-      <h2>Admin Login</h2>
-      {error && <p className="error">{error}</p>}
-      <form onSubmit={handleSubmit}>
-        <input type="email" placeholder="Email" value={email}
-               onChange={(e) => setEmail(e.target.value)} required />
-        <input type="password" placeholder="Password" value={password}
-               onChange={(e) => setPassword(e.target.value)} required />
-        <button type="submit">Log in</button>
-      </form>
+    <div className="login-page">
+      <div className="login-box">
+        <h1>Hostel Admin</h1>
+        <p className="sub">Sign in to manage rooms and bookings</p>
+        {error && <p className="error">{error}</p>}
+        <form onSubmit={handleSubmit}>
+          <label>Email
+            <input type="email" placeholder="admin@hostel.com" value={email}
+                   onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <label>Password
+            <input type="password" placeholder="Your password" value={password}
+                   onChange={(e) => setPassword(e.target.value)} required />
+          </label>
+          <button type="submit">Log in</button>
+        </form>
+      </div>
     </div>
   );
 }

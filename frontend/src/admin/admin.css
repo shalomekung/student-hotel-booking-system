@@ -1,16 +1,232 @@
-.admin-nav { display: flex; gap: 16px; align-items: center; padding: 12px 20px; background: #1f2937; color: #fff; }
-.admin-nav a { color: #cbd5e1; text-decoration: none; }
-.admin-nav a.active { color: #fff; font-weight: bold; }
-.admin-nav .spacer { flex: 1; }
-.admin-main { padding: 20px; max-width: 1000px; margin: auto; }
-.cards { display: flex; gap: 16px; flex-wrap: wrap; }
-.card { border: 1px solid #ddd; border-radius: 8px; padding: 20px; min-width: 150px; text-align: center; }
-.card .big { font-size: 2rem; font-weight: bold; }
-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
-.login-box, .form-box { max-width: 380px; margin: 60px auto; }
-form { display: flex; flex-direction: column; gap: 10px; }
-input, select, textarea, button { padding: 8px; font-size: 1rem; }
-.btn { display: inline-block; margin: 8px 0; padding: 8px 12px; background: #2563eb; color: #fff; border-radius: 4px; text-decoration: none; }
-.error { color: #b91c1c; }
-.notice { color: #166534; }
+/* Everything is scoped under .admin so it cannot affect other pages */
+body:has(.admin) { margin: 0; }
+
+.admin {
+  --blue: #2563eb;
+  --blue-dark: #1e3a8a;
+  --blue-soft: #eff6ff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --bg: #f1f5f9;
+  --white: #ffffff;
+  --green: #15803d;
+  --green-soft: #dcfce7;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --red: #b91c1c;
+  --red-soft: #fee2e2;
+  --grey-soft: #e2e8f0;
+
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.admin *, .admin *::before, .admin *::after { box-sizing: border-box; }
+
+/* ---------- Navigation ---------- */
+.admin .admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px;
+  height: 60px;
+  background: var(--blue-dark);
+  color: var(--white);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  flex-wrap: wrap;
+}
+.admin .brand { font-size: 1.15rem; font-weight: 700; margin-right: 16px; letter-spacing: 0.3px; }
+.admin .admin-nav a {
+  color: #bfdbfe;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+.admin .admin-nav a:hover { background: rgba(255, 255, 255, 0.12); color: var(--white); }
+.admin .admin-nav a.active { background: var(--blue); color: var(--white); }
+.admin .admin-nav .spacer { flex: 1; }
+.admin .admin-nav .user { color: #bfdbfe; margin-right: 8px; font-size: 0.95rem; }
+
+/* ---------- Layout ---------- */
+.admin .admin-main { padding: 28px 24px; max-width: 1100px; margin: 0 auto; }
+.admin h2 { margin: 0 0 18px; font-size: 1.6rem; color: var(--blue-dark); }
+
+.admin .page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.admin .page-head h2 { margin: 0; }
+
+/* ---------- Buttons ---------- */
+.admin button,
+.admin .btn {
+  display: inline-block;
+  font: inherit;
+  font-weight: 600;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--blue);
+  color: var(--white);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.05s;
+}
+.admin button:hover, .admin .btn:hover { background: #1d4ed8; }
+.admin button:active, .admin .btn:active { transform: translateY(1px); }
+
+.admin .btn-light { background: var(--blue-soft); color: var(--blue); }
+.admin .btn-light:hover { background: #dbeafe; }
+.admin .btn-danger { background: var(--red-soft); color: var(--red); }
+.admin .btn-danger:hover { background: #fecaca; }
+.admin .btn-success { background: var(--green); color: var(--white); }
+.admin .btn-success:hover { background: #166534; }
+.admin .btn-small { padding: 6px 12px; font-size: 0.9rem; }
+
+.admin .admin-nav button {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  padding: 7px 14px;
+}
+.admin .admin-nav button:hover { background: rgba(255, 255, 255, 0.28); }
+
+.admin .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Messages ---------- */
+.admin .error {
+  background: var(--red-soft);
+  color: var(--red);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin: 0 0 14px;
+}
+.admin .notice {
+  background: var(--green-soft);
+  color: var(--green);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin: 0 0 14px;
+}
+.admin .empty { text-align: center; color: var(--muted); padding: 28px 12px; }
+
+/* ---------- Dashboard cards ---------- */
+.admin .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px;
+}
+.admin .card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  border-top: 4px solid var(--blue);
+}
+.admin .card .big { font-size: 2.4rem; font-weight: 800; color: var(--blue-dark); line-height: 1.1; }
+.admin .card .label { color: var(--muted); margin-top: 6px; font-weight: 500; }
+.admin .card.green { border-top-color: #16a34a; }
+.admin .card.red { border-top-color: #dc2626; }
+.admin .card.amber { border-top-color: #d97706; }
+
+/* ---------- Tables ---------- */
+.admin .table-wrap {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  overflow-x: auto;
+}
+.admin table { width: 100%; border-collapse: collapse; min-width: 640px; }
+.admin th {
+  text-align: left;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.admin td { padding: 12px 14px; border-top: 1px solid var(--border); vertical-align: middle; }
+.admin tbody tr:hover { background: #f8fafc; }
+
+/* ---------- Status badges and select ---------- */
+.admin .badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.admin .badge-pending { background: var(--amber-soft); color: var(--amber); }
+.admin .badge-approved { background: var(--green-soft); color: var(--green); }
+.admin .badge-rejected { background: var(--red-soft); color: var(--red); }
+.admin .badge-cancelled { background: var(--grey-soft); color: var(--muted); }
+
+.admin select, .admin input, .admin textarea {
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+}
+.admin select:focus, .admin input:focus, .admin textarea:focus {
+  outline: 2px solid #93c5fd;
+  border-color: var(--blue);
+}
+.admin .status-select { font-weight: 600; padding: 6px 10px; }
+.admin .status-select.available { background: var(--green-soft); color: var(--green); }
+.admin .status-select.occupied { background: var(--red-soft); color: var(--red); }
+.admin .status-select.maintenance { background: var(--amber-soft); color: var(--amber); }
+
+/* ---------- Login ---------- */
+.admin .login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+}
+.admin .login-box {
+  width: 100%;
+  max-width: 400px;
+  background: var(--white);
+  border-radius: 14px;
+  padding: 34px 30px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.admin .login-box h1 { margin: 0 0 4px; color: var(--blue-dark); font-size: 1.5rem; }
+.admin .login-box .sub { margin: 0 0 22px; color: var(--muted); }
+.admin .login-box button { width: 100%; padding: 11px; font-size: 1rem; }
+
+/* ---------- Forms ---------- */
+.admin form { display: flex; flex-direction: column; gap: 14px; }
+.admin label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+.admin label input, .admin label select, .admin label textarea { font-weight: 400; }
+.admin textarea { min-height: 90px; resize: vertical; }
+
+.admin .form-box {
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .admin .admin-nav { height: auto; padding: 10px 14px; }
+  .admin .admin-main { padding: 18px 12px; }
+  .admin .brand { width: 100%; margin: 0 0 4px; }
+}

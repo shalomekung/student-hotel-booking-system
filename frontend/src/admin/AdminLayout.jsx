@@ -12,12 +12,12 @@ export default function AdminLayout() {
   return (
     <div>
       <nav className="admin-nav">
-        <strong>Hostel Admin</strong>
+        <span className="brand">Hostel Admin</span>
         <NavLink to="/admin/dashboard">Dashboard</NavLink>
         <NavLink to="/admin/rooms">Rooms</NavLink>
         <NavLink to="/admin/bookings">Bookings</NavLink>
         <span className="spacer" />
-        <span>{localStorage.getItem("adminName")}</span>
+        <span className="user">{localStorage.getItem("adminName")}</span>
         <button onClick={logout}>Logout</button>
       </nav>
       <main className="admin-main"><Outlet /></main>
