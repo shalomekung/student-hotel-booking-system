@@ -3,22 +3,41 @@ import { MOCK_ROOMS } from "./data/mockRooms";
 import RoomCard from "./components/RoomCard";
 import "./App.css";
 
+const TERM_OPTIONS = [
+  { id: "single", label: "Single Semester (1 Term)", semesters: 1 },
+  {
+    id: "full-year",
+    label: "Full Year — Spring, Summer & Fall (3 Semesters)",
+    semesters: 3,
+  },
+];
+
 function createBookingRef(roomNumber) {
   const randomDigits = Math.floor(1000 + Math.random() * 9000);
   return `CS-${roomNumber}-${randomDigits}`;
 }
 
 export default function App() {
-  const [rooms] = useState(MOCK_ROOMS);
+  const [rooms, setRooms] = useState(MOCK_ROOMS);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [modalRoom, setModalRoom] = useState(null);
   const [bookingConfirmation, setBookingConfirmation] = useState(null);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedType, setSelectedType] = useState("All");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sortBy, setSortBy] = useState("default");
 
+  const [studentName, setStudentName] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [studentEmail, setStudentEmail] = useState("");
+  const [termId, setTermId] = useState("single");
+  const [formError, setFormError] = useState("");
+
   const roomTypes = ["All", ...new Set(rooms.map((room) => room.room_type))];
+
+  const activeTerm =
+    TERM_OPTIONS.find((option) => option.id === termId) || TERM_OPTIONS[0];
 
   const filteredRooms = rooms
     .filter((room) => {
@@ -54,26 +73,62 @@ export default function App() {
   };
 
   const handleOpenRoomDetails = (room) => {
+    setFormError("");
+    setTermId("single");
     setModalRoom(room);
   };
 
-  const handleConfirmSelection = (room) => {
-    setSelectedRoom(room);
+  const handleConfirmBooking = (e) => {
+    e.preventDefault();
+
+    const trimmedName = studentName.trim();
+    const trimmedId = studentId.trim();
+    const trimmedEmail = studentEmail.trim();
+
+    if (!trimmedName || !trimmedId || !trimmedEmail) {
+      setFormError("Please fill in your full name, student ID, and email.");
+      return;
+    }
+
+    if (!trimmedEmail.includes("@")) {
+      setFormError("Please enter a valid email address.");
+      return;
+    }
+
+    const totalCost = modalRoom.price_per_semester * activeTerm.semesters;
+    const bookedRoom = { ...modalRoom, is_available: false };
+
+    setRooms((prevRooms) =>
+      prevRooms.map((r) => (r.id === modalRoom.id ? bookedRoom : r))
+    );
+    setSelectedRoom(bookedRoom);
     setModalRoom(null);
+    setFormError("");
+
     setBookingConfirmation({
-      reference: createBookingRef(room.room_number),
-      room,
+      reference: createBookingRef(modalRoom.room_number),
+      room: bookedRoom,
+      student: {
+        name: trimmedName,
+        id: trimmedId,
+        email: trimmedEmail,
+      },
+      term: activeTerm,
+      totalCost,
       nextSteps: [
-        "Have your student ID and admission/enrollment details ready for verification.",
-        `Complete your semester fee payment ($${room.price_per_semester}/semester) through the student billing portal or hostel office.`,
-        "Bring your booking reference and student ID on check-in day to collect your room key/access card.",
+        `Keep your booking reference handy when presenting Student ID ${trimmedId} for verification.`,
+        `Pay the ${activeTerm.label.toLowerCase()} total ($${totalCost}) through the student billing portal or hostel office.`,
+        "Arrive at the residence desk on check-in day with your booking reference and student ID to collect room access.",
       ],
     });
+
+    setStudentName("");
+    setStudentId("");
+    setStudentEmail("");
   };
 
   const handleClearSelection = () => {
     setSelectedRoom(null);
-    setBookingConfirmation(null);
   };
 
   return (
@@ -89,7 +144,7 @@ export default function App() {
       <main className="main-content">
         <section className="section-header">
           <h2>Available Rooms</h2>
-          <p>Browse campus rooms, compare semester rates, and select a room to reserve.</p>
+          <p>Browse campus rooms, compare semester rates, and reserve for a semester or full year.</p>
         </section>
 
         <div className="filters-bar">
@@ -150,10 +205,10 @@ export default function App() {
         {selectedRoom && (
           <div className="selection-banner">
             <span>
-              Selected: <strong>Room {selectedRoom.room_number}</strong> ({selectedRoom.room_type} — ${selectedRoom.price_per_semester}/semester)
+              Reserved: <strong>Room {selectedRoom.room_number}</strong> ({selectedRoom.room_type} — ${selectedRoom.price_per_semester}/semester)
             </span>
             <button className="btn-clear" onClick={handleClearSelection}>
-              Clear
+              Dismiss
             </button>
           </div>
         )}
@@ -197,11 +252,11 @@ export default function App() {
             </div>
 
             <p className="modal-description">
-              Full-semester student accommodation with{" "}
+              Max occupancy:{" "}
               <strong>
                 {modalRoom.capacity} {modalRoom.capacity === 1 ? "student" : "students"}
               </strong>{" "}
-              max occupancy.
+              • <strong>${modalRoom.price_per_semester}</strong> per semester
             </p>
 
             <div className="modal-amenities">
@@ -212,22 +267,91 @@ export default function App() {
               ))}
             </div>
 
-            <div className="modal-summary-box">
-              <span>Semester Rate</span>
-              <strong>${modalRoom.price_per_semester} / semester</strong>
-            </div>
+            <form className="booking-form" onSubmit={handleConfirmBooking}>
+              <div className="form-field">
+                <label htmlFor="booking-term">Stay Duration</label>
+                <select
+                  id="booking-term"
+                  className="form-control"
+                  value={termId}
+                  onChange={(e) => setTermId(e.target.value)}
+                >
+                  {TERM_OPTIONS.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="modal-actions">
-              <button className="btn-secondary" onClick={() => setModalRoom(null)}>
-                Cancel
-              </button>
-              <button
-                className="btn-primary"
-                onClick={() => handleConfirmSelection(modalRoom)}
-              >
-                Confirm Room Selection
-              </button>
-            </div>
+              <div className="form-field">
+                <label htmlFor="student-name">Student Full Name</label>
+                <input
+                  id="student-name"
+                  type="text"
+                  className="form-control"
+                  placeholder="e.g. Jordan Rivera"
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                />
+              </div>
+
+              <div className="form-row">
+                <div className="form-field">
+                  <label htmlFor="student-id">Student ID</label>
+                  <input
+                    id="student-id"
+                    type="text"
+                    className="form-control"
+                    placeholder="e.g. STU-2026-042"
+                    value={studentId}
+                    onChange={(e) => setStudentId(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="student-email">Email Address</label>
+                  <input
+                    id="student-email"
+                    type="email"
+                    className="form-control"
+                    placeholder="jordan@campus.edu"
+                    value={studentEmail}
+                    onChange={(e) => setStudentEmail(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {formError && <p className="form-error">{formError}</p>}
+
+              <div className="modal-summary-box">
+                <div>
+                  <span>Total ({activeTerm.semesters}{" "}
+                  {activeTerm.semesters === 1 ? "semester" : "semesters"})</span>
+                  {activeTerm.id === "full-year" && (
+                    <small className="summary-subtext">
+                      Spring, Summer & Fall included
+                    </small>
+                  )}
+                </div>
+                <strong>
+                  ${modalRoom.price_per_semester * activeTerm.semesters}
+                </strong>
+              </div>
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setModalRoom(null)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary">
+                  Confirm Room Selection
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
@@ -261,10 +385,20 @@ export default function App() {
               </button>
             </div>
 
-            <p className="confirmation-meta">
-              Booking Ref: <strong>{bookingConfirmation.reference}</strong> •{" "}
-              <strong>${bookingConfirmation.room.price_per_semester} / semester</strong>
-            </p>
+            <div className="confirmation-details">
+              <p className="confirmation-meta">
+                Booking Ref: <strong>{bookingConfirmation.reference}</strong>
+              </p>
+              <p className="confirmation-meta">
+                Student: <strong>{bookingConfirmation.student.name}</strong> (
+                {bookingConfirmation.student.id} •{" "}
+                {bookingConfirmation.student.email})
+              </p>
+              <p className="confirmation-meta">
+                Duration: <strong>{bookingConfirmation.term.label}</strong> •
+                Total: <strong>${bookingConfirmation.totalCost}</strong>
+              </p>
+            </div>
 
             <div className="next-steps-box">
               <h4>Next Steps to Claim Your Room</h4>
