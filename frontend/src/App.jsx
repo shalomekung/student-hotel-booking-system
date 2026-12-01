@@ -1,309 +1,71 @@
-import { Routes, Route } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Routes, Route, Link } from "react-router-dom";
 import AdminApp from "./admin/AdminApp.jsx";
-// Shalom will add: import StudentApp from "./student/StudentApp.jsx";
-
-export default function App() {
-  return (
-    <Routes>
-      <Route path="/admin/*" element={<AdminApp />} />
-      {/* Shalom will add: <Route path="/*" element={<StudentApp />} /> */}
-    </Routes>
-  );
-}
-import { useState } from "react";
+import AuthModule from "./components/AuthModule.jsx";
 import { MOCK_ROOMS } from "./data/mockRooms";
 import RoomCard from "./components/RoomCard";
 import "./App.css";
 
-function createBookingRef(roomNumber) {
-  const randomDigits = Math.floor(1000 + Math.random() * 9000);
-  return `CS-${roomNumber}-${randomDigits}`;
-}
+const SESSION_KEY = "campusstay_current_user_v1";
 
-export default function App() {
-  const [rooms] = useState(MOCK_ROOMS);
-  const [selectedRoom, setSelectedRoom] = useState(null);
-  const [modalRoom, setModalRoom] = useState(null);
-  const [bookingConfirmation, setBookingConfirmation] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedType, setSelectedType] = useState("All");
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [sortBy, setSortBy] = useState("default");
+const EXTRA_ROOMS = [
+  {
+    id: 101,
+    room_number: "A-305",
+    room_type: "Single Studio",
+    capacity: 1,
+    price_per_semester: 1950,
+    is_available: true,
+    amenities: ["Private Bath", "Study Desk", "Wi-Fi", "Air Conditioning"],
+  },
+  {
+    id: 102,
+    room_number: "B-202",
+    room_type: "Shared Twin",
+    capacity: 2,
+    price_per_semester: 1300,
+    is_available: true,
+    amenities: ["Two Twin Beds", "Shared Bath", "Wi-Fi", "Mini Fridge"],
+  },
+  {
+    id: 103,
+    room_number: "B-406",
+    room_type: "Ensuite Single",
+    capacity: 1,
+    price_per_semester: 2150,
+    is_available: true,
+    amenities: ["Ensuite Bath", "Balcony", "Study Desk", "Wi-Fi"],
+  },
+  {
+    id: 104,
+    room_number: "C-104",
+    room_type: "Apartment Suite",
+    capacity: 4,
+    price_per_semester: 1600,
+    is_available: true,
+    amenities: ["Kitchenette", "Lounge Area", "Wi-Fi", "Two Bathrooms"],
+  },
+  {
+    id: 105,
+    room_number: "D-201",
+    room_type: "Single Studio",
+    capacity: 1,
+    price_per_semester: 1875,
+    is_available: false,
+    amenities: ["Private Bath", "Study Desk", "Wi-Fi", "Wardrobe"],
+  },
+  {
+    id: 106,
+    room_number: "D-308",
+    room_type: "Ensuite Single",
+    capacity: 1,
+    price_per_semester: 2050,
+    is_available: true,
+    amenities: ["Ensuite Bath", "Study Desk", "Wi-Fi", "Mini Fridge"],
+  },
+];
 
-  const roomTypes = ["All", ...new Set(rooms.map((room) => room.room_type))];
-
-  const filteredRooms = rooms
-    .filter((room) => {
-      const matchesSearch =
-        room.room_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        room.room_type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        room.amenities.some((amenity) =>
-          amenity.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-
-      const matchesType =
-        selectedType === "All" || room.room_type === selectedType;
-
-      const matchesAvailability = !onlyAvailable || room.is_available;
-
-      return matchesSearch && matchesType && matchesAvailability;
-    })
-    .sort((a, b) => {
-      if (sortBy === "price-asc") {
-        return a.price_per_semester - b.price_per_semester;
-      }
-      if (sortBy === "price-desc") {
-        return b.price_per_semester - a.price_per_semester;
-      }
-      return a.id - b.id;
-    });
-
-  const resetFilters = () => {
-    setSearchQuery("");
-    setSelectedType("All");
-    setOnlyAvailable(false);
-    setSortBy("default");
-  };
-
-  const handleOpenRoomDetails = (room) => {
-    setModalRoom(room);
-  };
-
-  const handleConfirmSelection = (room) => {
-    setSelectedRoom(room);
-    setModalRoom(null);
-    setBookingConfirmation({
-      reference: createBookingRef(room.room_number),
-      room,
-      nextSteps: [
-        "Have your student ID and admission/enrollment details ready for verification.",
-        `Complete your semester fee payment ($${room.price_per_semester}/semester) through the student billing portal or hostel office.`,
-        "Bring your booking reference and student ID on check-in day to collect your room key/access card.",
-      ],
-    });
-  };
-
-  const handleClearSelection = () => {
-    setSelectedRoom(null);
-    setBookingConfirmation(null);
-  };
-
-  return (
-    <div className="app-container">
-      <header className="navbar">
-        <div>
-          <h1>CampusStay</h1>
-          <p className="subtitle">Student Hostel & Residence Room Booking</p>
-        </div>
-        <span className="sprint-tag">Sprint 1 • Student Portal</span>
-      </header>
-
-      <main className="main-content">
-        <section className="section-header">
-          <h2>Available Rooms</h2>
-          <p>Browse campus rooms, compare semester rates, and select a room to reserve.</p>
-        </section>
-
-        <div className="filters-bar">
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search room number, type, or amenity (e.g. Wi-Fi, A-101)..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-
-          <select
-            className="type-select"
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-          >
-            {roomTypes.map((type) => (
-              <option key={type} value={type}>
-                {type === "All" ? "All Room Types" : type}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="type-select"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            aria-label="Sort rooms"
-          >
-            <option value="default">Sort: Default</option>
-            <option value="price-asc">Semester Rate: Low to High</option>
-            <option value="price-desc">Semester Rate: High to Low</option>
-          </select>
-
-          <label className="checkbox-filter">
-            <input
-              type="checkbox"
-              checked={onlyAvailable}
-              onChange={(e) => setOnlyAvailable(e.target.checked)}
-            />
-            <span>Available only</span>
-          </label>
-        </div>
-
-        <div className="results-bar">
-          <span className="results-count">
-            Showing <strong>{filteredRooms.length}</strong> of{" "}
-            <strong>{rooms.length}</strong> rooms
-          </span>
-
-          {(searchQuery || selectedType !== "All" || onlyAvailable || sortBy !== "default") && (
-            <button className="btn-link" onClick={resetFilters}>
-              Reset all
-            </button>
-          )}
-        </div>
-
-        {selectedRoom && (
-          <div className="selection-banner">
-            <span>
-              Selected: <strong>Room {selectedRoom.room_number}</strong> ({selectedRoom.room_type} — ${selectedRoom.price_per_semester}/semester)
-            </span>
-            <button className="btn-clear" onClick={handleClearSelection}>
-              Clear
-            </button>
-          </div>
-        )}
-
-        {filteredRooms.length === 0 ? (
-          <div className="empty-state">
-            <h3>No matching rooms found</h3>
-            <p>Try adjusting your search or filter settings.</p>
-            <button className="btn-reset" onClick={resetFilters}>
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="rooms-grid">
-            {filteredRooms.map((room) => (
-              <RoomCard
-                key={room.id}
-                room={room}
-                onSelectRoom={handleOpenRoomDetails}
-              />
-            ))}
-          </div>
-        )}
-      </main>
-
-      {modalRoom && (
-        <div className="modal-backdrop" onClick={() => setModalRoom(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div>
-                <span className="room-number">Room {modalRoom.room_number}</span>
-                <h3>{modalRoom.room_type}</h3>
-              </div>
-              <button
-                className="modal-close"
-                onClick={() => setModalRoom(null)}
-                aria-label="Close modal"
-              >
-                ×
-              </button>
-            </div>
-
-            <p className="modal-description">
-              Full-semester student accommodation with{" "}
-              <strong>
-                {modalRoom.capacity} {modalRoom.capacity === 1 ? "student" : "students"}
-              </strong>{" "}
-              max occupancy.
-            </p>
-
-            <div className="modal-amenities">
-              {modalRoom.amenities.map((item) => (
-                <span key={item} className="amenity-tag">
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            <div className="modal-summary-box">
-              <span>Semester Rate</span>
-              <strong>${modalRoom.price_per_semester} / semester</strong>
-            </div>
-
-            <div className="modal-actions">
-              <button className="btn-secondary" onClick={() => setModalRoom(null)}>
-                Cancel
-              </button>
-              <button
-                className="btn-primary"
-                onClick={() => handleConfirmSelection(modalRoom)}
-              >
-                Confirm Room Selection
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {bookingConfirmation && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setBookingConfirmation(null)}
-        >
-          <div
-            className="modal-card confirmation-popup"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="confirmation-title"
-          >
-            <div className="modal-header">
-              <div>
-                <span className="confirmation-badge">Room Selection Confirmed</span>
-                <h3 id="confirmation-title">
-                  Room {bookingConfirmation.room.room_number} —{" "}
-                  {bookingConfirmation.room.room_type}
-                </h3>
-              </div>
-              <button
-                className="modal-close"
-                onClick={() => setBookingConfirmation(null)}
-                aria-label="Close confirmation popup"
-              >
-                ×
-              </button>
-            </div>
-
-            <p className="confirmation-meta">
-              Booking Ref: <strong>{bookingConfirmation.reference}</strong> •{" "}
-              <strong>${bookingConfirmation.room.price_per_semester} / semester</strong>
-            </p>
-
-            <div className="next-steps-box">
-              <h4>Next Steps to Claim Your Room</h4>
-              <ol className="next-steps-list">
-                {bookingConfirmation.nextSteps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </div>
-
-            <div className="modal-actions">
-              <button
-                className="btn-primary"
-                onClick={() => setBookingConfirmation(null)}
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-import { useState } from "react";
-import { MOCK_ROOMS } from "./data/mockRooms";
-import RoomCard from "./components/RoomCard";
-import "./App.css";
+const ALL_INITIAL_ROOMS = [...MOCK_ROOMS, ...EXTRA_ROOMS];
 
 const TERM_OPTIONS = [
   { id: "single", label: "Single Semester (1 Term)", semesters: 1 },
@@ -319,8 +81,8 @@ function createBookingRef(roomNumber) {
   return `CS-${roomNumber}-${randomDigits}`;
 }
 
-export default function App() {
-  const [rooms, setRooms] = useState(MOCK_ROOMS);
+function StudentPortal({ currentUser, onAuthChange }) {
+  const [rooms, setRooms] = useState(ALL_INITIAL_ROOMS);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [modalRoom, setModalRoom] = useState(null);
   const [bookingConfirmation, setBookingConfirmation] = useState(null);
@@ -330,16 +92,66 @@ export default function App() {
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sortBy, setSortBy] = useState("default");
 
-  const [studentName, setStudentName] = useState("");
-  const [studentId, setStudentId] = useState("");
-  const [studentEmail, setStudentEmail] = useState("");
+  const [studentName, setStudentName] = useState(currentUser?.name || "");
+  const [studentId, setStudentId] = useState(currentUser?.studentId || "");
+  const [studentEmail, setStudentEmail] = useState(currentUser?.email || "");
   const [termId, setTermId] = useState("single");
   const [formError, setFormError] = useState("");
+
+  useEffect(() => {
+    if (currentUser) {
+      setStudentName(currentUser.name || "");
+      setStudentId(currentUser.studentId || "");
+      setStudentEmail(currentUser.email || "");
+    } else {
+      setStudentName("");
+      setStudentId("");
+      setStudentEmail("");
+    }
+  }, [currentUser]);
+
+  const handleSignOut = () => {
+    localStorage.removeItem(SESSION_KEY);
+    onAuthChange(null);
+  };
+
+  if (!currentUser) {
+    return (
+      <div className="app-container">
+        <header className="navbar">
+          <div className="brand-block">
+            <span className="brand-pill">CampusStay</span>
+            <div>
+              <h1>CampusStay</h1>
+              <p className="subtitle">Student Hostel &amp; Residence Room Booking</p>
+            </div>
+          </div>
+          <div className="nav-actions">
+            <Link to="/admin" className="btn-secondary">
+              Admin Portal
+            </Link>
+          </div>
+        </header>
+
+        <main className="main-content">
+          <AuthModule
+            currentUser={currentUser}
+            onAuthChange={onAuthChange}
+          />
+        </main>
+      </div>
+    );
+  }
 
   const roomTypes = ["All", ...new Set(rooms.map((room) => room.room_type))];
 
   const activeTerm =
     TERM_OPTIONS.find((option) => option.id === termId) || TERM_OPTIONS[0];
+
+  const availableCount = rooms.filter((room) => room.is_available).length;
+  const startingRate = rooms.length
+    ? Math.min(...rooms.map((room) => room.price_per_semester))
+    : 0;
 
   const filteredRooms = rooms
     .filter((room) => {
@@ -377,6 +189,9 @@ export default function App() {
   const handleOpenRoomDetails = (room) => {
     setFormError("");
     setTermId("single");
+    setStudentName(currentUser.name || "");
+    setStudentId(currentUser.studentId || "");
+    setStudentEmail(currentUser.email || "");
     setModalRoom(room);
   };
 
@@ -423,31 +238,72 @@ export default function App() {
         "Arrive at the residence desk on check-in day with your booking reference and student ID to collect room access.",
       ],
     });
-
-    setStudentName("");
-    setStudentId("");
-    setStudentEmail("");
-  };
-
-  const handleClearSelection = () => {
-    setSelectedRoom(null);
   };
 
   return (
     <div className="app-container">
       <header className="navbar">
-        <div>
-          <h1>CampusStay</h1>
-          <p className="subtitle">Student Hostel & Residence Room Booking</p>
+        <div className="brand-block">
+          <span className="brand-pill">CampusStay</span>
+          <div>
+            <h1>CampusStay</h1>
+            <p className="subtitle">
+              Welcome, {currentUser.name} ({currentUser.studentId})
+            </p>
+          </div>
         </div>
-        <span className="sprint-tag">Sprint 1 • Student Portal</span>
+        <div className="nav-actions">
+          <Link to="/admin" className="btn-secondary">
+            Admin Portal
+          </Link>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={handleSignOut}
+          >
+            Sign Out
+          </button>
+        </div>
       </header>
 
       <main className="main-content">
-        <section className="section-header">
-          <h2>Available Rooms</h2>
-          <p>Browse campus rooms, compare semester rates, and reserve for a semester or full year.</p>
+        <section className="portal-hero">
+          <div className="portal-hero-copy">
+            <span className="hero-eyebrow">Student Residence Portal</span>
+            <h2>Available Rooms</h2>
+            <p>
+              Browse campus rooms, compare semester rates, and reserve for a semester or full year.
+            </p>
+          </div>
+
+          <div className="portal-stats">
+            <div className="stat-card">
+              <span className="stat-value">{availableCount}</span>
+              <span className="stat-label">Open Rooms</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-value">${startingRate}</span>
+              <span className="stat-label">From / Term</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-value">{rooms.length}</span>
+              <span className="stat-label">Total Rooms</span>
+            </div>
+          </div>
         </section>
+
+        <div className="type-pills" role="tablist" aria-label="Room type quick filters">
+          {roomTypes.map((type) => (
+            <button
+              key={type}
+              type="button"
+              className={`type-pill ${selectedType === type ? "active" : ""}`}
+              onClick={() => setSelectedType(type)}
+            >
+              {type === "All" ? "All Room Types" : type}
+            </button>
+          ))}
+        </div>
 
         <div className="filters-bar">
           <input
@@ -498,7 +354,7 @@ export default function App() {
           </span>
 
           {(searchQuery || selectedType !== "All" || onlyAvailable || sortBy !== "default") && (
-            <button className="btn-link" onClick={resetFilters}>
+            <button type="button" className="btn-link" onClick={resetFilters}>
               Reset all
             </button>
           )}
@@ -509,7 +365,7 @@ export default function App() {
             <span>
               Reserved: <strong>Room {selectedRoom.room_number}</strong> ({selectedRoom.room_type} — ${selectedRoom.price_per_semester}/semester)
             </span>
-            <button className="btn-clear" onClick={handleClearSelection}>
+            <button type="button" className="btn-clear" onClick={() => setSelectedRoom(null)}>
               Dismiss
             </button>
           </div>
@@ -519,7 +375,7 @@ export default function App() {
           <div className="empty-state">
             <h3>No matching rooms found</h3>
             <p>Try adjusting your search or filter settings.</p>
-            <button className="btn-reset" onClick={resetFilters}>
+            <button type="button" className="btn-reset" onClick={resetFilters}>
               Reset Filters
             </button>
           </div>
@@ -545,6 +401,7 @@ export default function App() {
                 <h3>{modalRoom.room_type}</h3>
               </div>
               <button
+                type="button"
                 className="modal-close"
                 onClick={() => setModalRoom(null)}
                 aria-label="Close modal"
@@ -558,7 +415,7 @@ export default function App() {
               <strong>
                 {modalRoom.capacity} {modalRoom.capacity === 1 ? "student" : "students"}
               </strong>{" "}
-              • <strong>${modalRoom.price_per_semester}</strong> per semester
+              — <strong>${modalRoom.price_per_semester}</strong> per semester
             </p>
 
             <div className="modal-amenities">
@@ -628,11 +485,13 @@ export default function App() {
 
               <div className="modal-summary-box">
                 <div>
-                  <span>Total ({activeTerm.semesters}{" "}
-                  {activeTerm.semesters === 1 ? "semester" : "semesters"})</span>
+                  <span>
+                    Total ({activeTerm.semesters}{" "}
+                    {activeTerm.semesters === 1 ? "semester" : "semesters"})
+                  </span>
                   {activeTerm.id === "full-year" && (
                     <small className="summary-subtext">
-                      Spring, Summer & Fall included
+                      Spring, Summer &amp; Fall included
                     </small>
                   )}
                 </div>
@@ -679,6 +538,7 @@ export default function App() {
                 </h3>
               </div>
               <button
+                type="button"
                 className="modal-close"
                 onClick={() => setBookingConfirmation(null)}
                 aria-label="Close confirmation popup"
@@ -713,6 +573,7 @@ export default function App() {
 
             <div className="modal-actions">
               <button
+                type="button"
                 className="btn-primary"
                 onClick={() => setBookingConfirmation(null)}
               >
@@ -724,5 +585,30 @@ export default function App() {
       )}
     </div>
   );
- main
+}
+
+export default function App() {
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  return (
+    <Routes>
+      <Route path="/admin/*" element={<AdminApp />} />
+      <Route
+        path="/*"
+        element={
+          <StudentPortal
+            currentUser={currentUser}
+            onAuthChange={setCurrentUser}
+          />
+        }
+      />
+    </Routes>
+  );
 }
